@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🎮 서브컬처 덕후 유형 테스트 (OTK-MBTI)</title>
+  <!-- html2canvas 라이브러리 (결과 카드 이미지 캡처/복사용) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    :root {
+      --bg-color: #0f0c20;
+      --card-bg: #1a1630;
+      --primary: #ff2a74;
+      --secondary: #00f0ff;
+      --accent: #ffe600;
+      --text: #ffffff;
+      --sub-text: #a0a5c0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', 'Noto Sans KR', sans-serif; }
+
+    body {
+      background-color: var(--bg-color);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(255, 42, 116, 0.15) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(0, 240, 255, 0.15) 0%, transparent 40%);
+      padding: 20px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      position: relative;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Result Card (캡처 대상) */
+    .result-card {
+      background: var(--card-bg);
+      border: 2px solid var(--primary);
+      border-radius: 20px;
+      padding: 30px 22px;
+      box-shadow: 0 0 25px rgba(255, 42, 116, 0.3);
+      text-align: center;
+      position: relative;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 800;
+      font-size: 12px;
+      padding: 5px 14px;
+      border-radius: 12px;
+      letter-spacing: 1px;
+      margin-bottom: 14px;
+      box-shadow: 0 0 10px var(--primary);
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1.3;
+      margin-bottom: 10px;
+      background: linear-gradient(135deg, #fff 30%, var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    p.subtitle {
+      color: var(--sub-text);
+      font-size: 13.5px;
+      margin-bottom: 24px;
+      line-height: 1.5;
+    }
+
+    /* Input Style */
+    .input-box { margin-bottom: 20px; }
+    .input-box input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 2px solid var(--secondary);
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+      transition: all 0.2s;
+    }
+    .input-box input:focus { box-shadow: 0 0 15px var(--secondary); }
+
+    /* Buttons */
+    .btn {
+      width: 100%;
+      padding: 15px 18px;
+      border: 2px solid var(--secondary);
+      background: rgba(0, 240, 255, 0.05);
+      color: #fff;
+      font-size: 14.5px;
+      font-weight: 700;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      margin-bottom: 10px;
+      text-align: left;
+      line-height: 1.4;
+    }
+
+    .btn:hover {
+      background: var(--secondary);
+      color: #000;
+      box-shadow: 0 0 12px var(--secondary);
+    }
+
+    .btn-start {
+      text-align: center;
+      background: var(--primary);
+      border-color: var(--primary);
+      font-size: 16.5px;
+      box-shadow: 0 0 15px var(--primary);
+    }
+    .btn-start:hover { background: #ff528f; color: #fff; }
+
+    .btn-share {
+      text-align: center;
+      background: rgba(0, 240, 255, 0.15);
+      border-color: var(--secondary);
+      color: var(--secondary);
+      font-size: 15.5px;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.2);
+    }
+    .btn-share:hover {
+      background: var(--secondary);
+      color: #000;
+      box-shadow: 0 0 20px var(--secondary);
+    }
+
+    /* Progress Bar */
+    .progress-box { margin-bottom: 20px; }
+    .progress-text { display: flex; justify-content: space-between; font-size: 12px; color: var(--secondary); font-weight: 800; margin-bottom: 6px; }
+    .progress-bar-bg { width: 100%; height: 8px; background: rgba(255, 255, 255, 0.1); border-radius: 4px; overflow: hidden; }
+    .progress-bar-fill { height: 100%; width: 10%; background: linear-gradient(90deg, var(--primary), var(--secondary)); transition: width 0.3s; }
+
+    /* Question Box */
+    .question-title { font-size: 17.5px; font-weight: 800; margin-bottom: 20px; word-break: keep-all; min-height: 52px; display: flex; align-items: center; justify-content: center; text-align: center; }
+
+    /* Result Layout */
+    .user-name-tag { font-size: 15px; color: var(--accent); font-weight: 800; margin-bottom: 4px; }
+    .result-title { font-size: 22px; font-weight: 900; color: #fff; margin-bottom: 16px; text-shadow: 0 0 10px var(--primary); word-break: keep-all; }
+    
+    .chart-container { margin: 10px 0 15px 0; display: flex; justify-content: center; }
+    .result-desc { background: rgba(255, 255, 255, 0.05); border-left: 4px solid var(--primary); padding: 14px; border-radius: 0 10px 10px 0; text-align: left; font-size: 13.5px; line-height: 1.6; color: #e0e0e0; }
+
+    /* Toast Modal Style */
+    .modal-overlay {
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background: rgba(15, 12, 32, 0.85);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      animation: fadeIn 0.2s ease-in-out;
+    }
+
+    .modal-content {
+      background: var(--card-bg);
+      border: 2px solid var(--secondary);
+      padding: 24px 30px;
+      border-radius: 16px;
+      box-shadow: 0 0 25px var(--secondary);
+      text-align: center;
+    }
+
+    .modal-title { font-size: 16px; font-weight: 800; color: #fff; margin-bottom: 6px; }
+    .modal-sub { font-size: 13px; color: var(--sub-text); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <!-- Toast Modal -->
+    <div id="copy-modal" class="modal-overlay hidden">
+      <div class="modal-content">
+        <div class="modal-title" id="modal-msg-title">📸 이미지가 복사 되었습니다!</div>
+        <div class="modal-sub" id="modal-msg-sub">원하는 곳에 바로 붙여넣기(Ctrl+V) 하세요.</div>
+      </div>
+    </div>
+
+    <!-- 1. START PAGE -->
+    <div id="start-page" class="result-card">
+      <span class="badge">ANALYSIS PROGRAM</span>
+      <h1>서브컬처 덕후 유형 테스트<br>(OTK-MBTI)</h1>
+      <p class="subtitle">너는 어떤 이유로 서버비를 납부하는가?!<br>유저 성향 분석을 위한 닉네임을 입력하세요.</p>
+      
+      <div class="input-box">
+        <input type="text" id="username" placeholder="닉네임 / 이름을 입력하세요" maxlength="10">
+      </div>
+
+      <button class="btn btn-start" onclick="startQuiz()">분석 시작하기 (GET START)</button>
+    </div>
+
+    <!-- 2. QUIZ PAGE -->
+    <div id="quiz-page" class="result-card hidden">
+      <div class="progress-box">
+        <div class="progress-text">
+          <span>ANALYZING TARGET...</span>
+          <span id="q-num">01 / 10</span>
+        </div>
+        <div class="progress-bar-bg">
+          <div id="progress-fill" class="progress-bar-fill"></div>
+        </div>
+      </div>
+      <div class="question-title" id="q-title">질문 텍스트</div>
+      <div id="options-box"></div>
+    </div>
+
+    <!-- 3. RESULT PAGE -->
+    <div id="result-page" class="hidden">
+      <!-- Image Capture Target Area -->
+      <div id="result-card" class="result-card">
+        <span class="badge">ANALYSIS COMPLETE</span>
+        <div class="user-name-tag" id="res-username">[ OOO 님의 성향 분석 결과 ]</div>
+        <div class="result-title" id="res-title">유형 타이틀</div>
+
+        <!-- Pentagon Radar Chart Canvas -->
+        <div class="chart-container">
+          <canvas id="radarCanvas" width="320" height="280"></canvas>
+        </div>
+
+        <div class="result-desc" id="res-desc">설명 텍스트</div>
+      </div>
+
+      <!-- Action Buttons -->
+      <button class="btn btn-share" onclick="copyResultImage()">📸 결과 이미지 복사하기 (Ctrl+V용)</button>
+      <button class="btn btn-start" onclick="resetQuiz()">다시 테스트하기</button>
+    </div>
+  </div>
+
+  <script>
+    // 5개 유저 성향 정의 및 고정 우선순위 (Priority: VISUAL > STORY > META > COLLECT > LIGHT)
+    const TYPES = {
+      VISUAL: { 
+        name: "얼굴이 개연성! 비주얼·덕심파", 
+        priority: 1, 
+        desc: "일러스트, 3D 모델링, 성우 연출, 모션, 스킨 퀄리티가 최우선! 최애캐의 예쁜 옷(스킨)이 나왔다면 안 사는 것은 범죄라고 생각하며, 성능은 순간이지만 덕심은 영원하다고 믿습니다." 
+      },
+      STORY: { 
+        name: "스토리가 본체! 스토리·세계관파", 
+        priority: 2, 
+        desc: "세계관 설정, 메인 스토리 정독, 캐릭터 비하인드 텍스트가 핵심! 소름 돋는 떡밥 회수와 감동적인 내러티브가 있어야 갓겜으로 인정하며, 캐릭터 설정 붕괴 시 미련 없이 이탈합니다." 
+      },
+      META: { 
+        name: "딜표와 티어표가 진리! 성능·경쟁파", 
+        priority: 3, 
+        desc: "스킬 계수, 최적화 덱 시너지, 랭킹전 상위권 달성이 최고의 재미! 치열한 메타 연구와 컨트롤 실력으로 보스를 찍어누르며, 티어표 최하위 캐릭터는 거들떠보지도 않습니다." 
+      },
+      COLLECT: { 
+        name: "빈 도감 못 참아! 수집·파밍파", 
+        priority: 4, 
+        desc: "도감 수집률 100%와 이벤트 상점 싹쓸이가 목표! 무과금/소과금이어도 꾸준한 파밍으로 한정판 캐릭터와 수집품을 무조건 손에 넣어야 직성이 풀리는 철저한 수집가입니다." 
+      },
+      LIGHT: { 
+        name: "하루 10분 딸깍! 라이트·편의파", 
+        priority: 5, 
+        desc: "소탕권, 스킵, 배속 기능, 피로도 제로가 게임의 생명! 일일 퀘스트는 5분 만에 깔끔하게 끝내야 하며, 수동 조작 및 노가다 요소가 과한 게임은 부담스러워 서브 게임으로 가볍게 즐깁니다." 
+      }
+    };
+
+    const QUESTIONS = [
+      {
+        q: "Q1. 신규 SSR/UR 픽업 공지가 떴을 때, 가장 먼저 확인하는 것은? (★)",
+        weight: 1.25,
+        a: [
+          { text: "일러스트, 3D 모델링, 성우진, 필살기 연출", type: "VISUAL" },
+          { text: "캐릭터 배경 스토리, 세계관 설정 텍스트", type: "STORY" },
+          { text: "스킬 계수, 1티어 여부, 랭킹전/PVP 활용도", type: "META" },
+          { text: "도감 미보유 여부 및 픽업 천장/확률 조건", type: "COLLECT" }
+        ]
+      },
+      {
+        q: "Q2. 게임에 접속하고 로비 화면에 들어왔을 때 나의 첫 번째 행동은?",
+        weight: 1.0,
+        a: [
+          { text: "메인 로비 최애캐 바꿔놓고 터치 반응/대사 감상하기", type: "VISUAL" },
+          { text: "종결 덱 스펙 재점검하고 딜표/전투력 스샷 찍어 인증하기", type: "META" },
+          { text: "도감 및 이벤트 퀘스트 확인하며 파밍 계획 세우기", type: "COLLECT" },
+          { text: "'소탕' 및 '일괄 수령' 버튼 눌러서 10초 만에 숙제 끝내기", type: "LIGHT" }
+        ]
+      },
+      {
+        q: "Q3. 신규 대형 이벤트 던전이 열렸을 때 나의 플레이 스타일은?",
+        weight: 1.0,
+        a: [
+          { text: "프롤로그부터 메인 이벤트 스토리 텍스트 정독하기", type: "STORY" },
+          { text: "최단 시간 보스 컷 최적화 덱 공략 탐색 및 연구하기", type: "META" },
+          { text: "이벤트 상점 재화 계산기 돌려서 '100% 싹쓸이' 준비하기", type: "COLLECT" },
+          { text: "오토/자동 전투 켜두고 다른 작업 하거나 영상 보기", type: "LIGHT" }
+        ]
+      },
+      {
+        q: "Q4. 이 게임을 '갓겜'이라고 인정하게 되는 결정적인 순간은?",
+        weight: 1.0,
+        a: [
+          { text: "최애캐 신규 스킨이나 미친 퀄리티의 필살기 컷씬이 나왔을 때", type: "VISUAL" },
+          { text: "소름 돋는 세계관 떡밥이 회수되거나 스토리에 감동했을 때", type: "STORY" },
+          { text: "도감 수집률 100%를 달성하거나 한정 수집품을 손에 넣었을 때", type: "COLLECT" },
+          { text: "하루 5분 딸깍으로 숙제가 다 끝나 피로도가 제로일 때", type: "LIGHT" }
+        ]
+      },
+      {
+        q: "Q5. 지갑을 열어 과금(현질)을 지르게 되는 가장 강력한 명분은?",
+        weight: 1.0,
+        a: [
+          { text: "최애캐의 예쁜 한정 스킨이나 전용 의상이 나왔을 때", type: "VISUAL" },
+          { text: "캐릭터 비하인드 서사나 히든 인연 스토리를 해금하고 싶을 때", type: "STORY" },
+          { text: "랭킹전 필수인 1티어 성능캐의 돌파(체인) 효과가 사기적일 때", type: "META" },
+          { text: "소탕권, 스테미나 패스, 편의성 정액제 패키지를 팔 때", type: "LIGHT" }
+        ]
+      },
+      {
+        q: "Q6. 전투 시스템의 '수동 조작'에 대한 나의 솔직한 태도는?",
+        weight: 1.0,
+        a: [
+          { text: "캐릭터 연출과 타격감만 예쁘면 손맛 있게 즐길 수 있음", type: "VISUAL" },
+          { text: "스토리 몰입감을 높여주는 연출 요소라면 수동 플레이도 환영", type: "STORY" },
+          { text: "내 미친 컨트롤 실력과 딜량을 증명할 수동 보스전은 필수", type: "META" },
+          { text: "수동이든 자동이든 보상 재화만 빵빵하게 주면 만사 오케이", type: "COLLECT" }
+        ]
+      },
+      {
+        q: "Q7. 게임이 망해가거나 접을까 심각하게 고민되는 순간은?",
+        weight: 1.0,
+        a: [
+          { text: "신규 캐릭터 디자인/3D 모델링 퀄리티가 기괴하게 박살 났을 때", type: "VISUAL" },
+          { text: "특정 인권캐 없으면 클리어 및 랭킹 진입이 불가능한 밸붕 터졌을 때", type: "META" },
+          { text: "복각 없는 한정 이벤트로 도감에 영구적인 구멍이 생겼을 때", type: "COLLECT" },
+          { text: "매일 해야 하는 숙제가 너무 많고 수동 노가다를 과하게 강제할 때", type: "LIGHT" }
+        ]
+      },
+      {
+        q: "Q8. 게임 내 '길드 / 커뮤니티'를 이용하는 주요 목적은?",
+        weight: 1.0,
+        a: [
+          { text: "유저들과 세계관 떡밥을 분석하거나 캐릭터 비하인드 수다 떨기", type: "STORY" },
+          { text: "상위권 길드에서 딜표 경쟁하고 가챠 대성공 스샷 자랑하기", type: "META" },
+          { text: "길드 상점 전용 한정 캐릭터/재화를 파밍하여 수집하기", type: "COLLECT" },
+          { text: "'출석만 누르면 터치 금지'인 무소통 쾌적 길드 가입하기", type: "LIGHT" }
+        ]
+      },
+      {
+        q: "Q9. 주변 친구에게 이 게임을 추천할 때 날리는 결정적 한마디는?",
+        weight: 1.0,
+        a: [
+          { text: "\"일러스트랑 3D 모델링 미쳤음. 최애캐 하나 보고 시작해라.\"", type: "VISUAL" },
+          { text: "\"애니 한 편 본다 생각하고 스토리 정독해 봐. 몰입감 소름 돋음.\"", type: "STORY" },
+          { text: "\"꾸준히만 하면 무과금도 도감 다 채움. 수집 재미 쏠쏠하다.\"", type: "COLLECT" },
+          { text: "\"하루 10분이면 숙제 끝남. 부담 없이 서브 게임으로 딱임.\"", type: "LIGHT" }
+        ]
+      },
+      {
+        q: "Q10. 내가 생각하는 최고의 '서브컬처 게임'이란? (★)",
+        weight: 1.25,
+        a: [
+          { text: "눈과 귀가 즐겁고 캐릭터와 연애/교감하는 기분이 드는 게임", type: "VISUAL" },
+          { text: "깊이 있는 세계관과 감동적인 서사를 전해주는 게임", type: "STORY" },
+          { text: "치열한 덱 연구와 랭킹 경쟁의 손맛이 살아있는 게임", type: "META" },
+          { text: "피로도 없이 언제든 편하게 접속해서 즐길 수 있는 게임", type: "LIGHT" }
+        ]
+      }
+    ];
+
+    let currentIdx = 0;
+    let userName = "유저";
+    let scores = { VISUAL: 0, STORY: 0, META: 0, COLLECT: 0, LIGHT: 0 };
+
+    function startQuiz() {
+      const nameInput = document.getElementById('username').value.trim();
+      if (nameInput) userName = nameInput;
+
+      document.getElementById('start-page').classList.add('hidden');
+      document.getElementById('quiz-page').classList.remove('hidden');
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = QUESTIONS[currentIdx];
+      document.getElementById('q-num').innerText = `${String(currentIdx + 1).padStart(2, '0')} / ${QUESTIONS.length}`;
+      document.getElementById('progress-fill').style.width = `${((currentIdx + 1) / QUESTIONS.length) * 100}%`;
+      document.getElementById('q-title').innerText = q.q;
+
+      const optBox = document.getElementById('options-box');
+      optBox.innerHTML = '';
+
+      q.a.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'btn';
+        btn.innerText = opt.text;
+        btn.onclick = () => selectOption(opt.type, q.weight);
+        optBox.appendChild(btn);
+      });
+    }
+
+    function selectOption(type, weight) {
+      scores[type] += weight;
+      currentIdx++;
+
+      if (currentIdx < QUESTIONS.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function showResult() {
+      document.getElementById('quiz-page').classList.add('hidden');
+      document.getElementById('result-page').classList.remove('hidden');
+
+      let winnerType = 'VISUAL';
+      let maxScore = -1;
+
+      for (const [type, score] of Object.entries(scores)) {
+        if (score > maxScore) {
+          maxScore = score;
+          winnerType = type;
+        } else if (score === maxScore) {
+          if (TYPES[type].priority < TYPES[winnerType].priority) {
+            winnerType = type;
+          }
+        }
+      }
+
+      const resInfo = TYPES[winnerType];
+
+      document.getElementById('res-username').innerText = `[ ${userName} 님의 성향 분석 결과 ]`;
+      document.getElementById('res-title').innerText = resInfo.name;
+      document.getElementById('res-desc').innerText = resInfo.desc;
+
+      // 오각형 차트 렌더링
+      drawPentagonRadarChart();
+    }
+
+    // 5축 오각형 네온 레이더 차트 (최대 기준점 6.0점 설정)
+    function drawPentagonRadarChart() {
+      const canvas = document.getElementById('radarCanvas');
+      const ctx = canvas.getContext('2d');
+      const width = canvas.width;
+      const height = canvas.height;
+      const centerX = width / 2;
+      const centerY = height / 2 + 5;
+      
+      const radius = 95;
+
+      const keys = ['VISUAL', 'STORY', 'META', 'COLLECT', 'LIGHT'];
+      const labels = ['비주얼/덕심', '스토리/서사', '성능/경쟁', '수집/파밍', '라이트/편의'];
+      const totalAxes = 5;
+
+      ctx.clearRect(0, 0, width, height);
+
+      // 1. Pentagon Rings (4단계 동심 오각형)
+      for (let level = 1; level <= 4; level++) {
+        const r = (radius / 4) * level;
+        ctx.beginPath();
+        for (let i = 0; i < totalAxes; i++) {
+          const angle = (Math.PI * 2 / totalAxes) * i - Math.PI / 2;
+          const x = centerX + r * Math.cos(angle);
+          const y = centerY + r * Math.sin(angle);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+
+      // 2. 축 선 및 텍스트 라벨
+      ctx.font = 'bold 12px Pretendard';
+      ctx.fillStyle = '#00f0ff';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let i = 0; i < totalAxes; i++) {
+        const angle = (Math.PI * 2 / totalAxes) * i - Math.PI / 2;
+        const x = centerX + radius * Math.cos(angle);
+        const y = centerY + radius * Math.sin(angle);
+
+        ctx.beginPath();
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(x, y);
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
+        ctx.stroke();
+
+        const labelX = centerX + (radius + 25) * Math.cos(angle);
+        const labelY = centerY + (radius + 18) * Math.sin(angle);
+        ctx.fillText(labels[i], labelX, labelY);
+      }
+
+      // 3. 유저 성향 영역 다이어그램 (최대 기준점 6.0점 설정)
+      const scaleMaxScore = 6.0;
+      ctx.beginPath();
+
+      for (let i = 0; i < totalAxes; i++) {
+        const typeKey = keys[i];
+        const val = scores[typeKey] || 0;
+        
+        let ratio = val / scaleMaxScore;
+        if (ratio > 1.05) ratio = 1.05; // 6.0점 돌파 시 약간의 돌출 연출 허용
+        
+        const r = Math.max(radius * ratio, 12); // 최소 가시 반지름 보정
+
+        const angle = (Math.PI * 2 / totalAxes) * i - Math.PI / 2;
+        const x = centerX + r * Math.cos(angle);
+        const y = centerY + r * Math.sin(angle);
+
+        if (i === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(255, 42, 116, 0.55)';
+      ctx.fill();
+      ctx.strokeStyle = '#ff2a74';
+      ctx.lineWidth = 3;
+      ctx.stroke();
+    }
+
+    // 결과 카드 스크린샷 이미지 생성 및 클립보드 복사
+    async function copyResultImage() {
+      const card = document.getElementById('result-card');
+
+      try {
+        const canvas = await html2canvas(card, {
+          backgroundColor: '#0f0c20',
+          scale: 2
+        });
+
+        canvas.toBlob(async (blob) => {
+          if (navigator.clipboard && window.ClipboardItem) {
+            try {
+              const item = new ClipboardItem({ 'image/png': blob });
+              await navigator.clipboard.write([item]);
+              showModal("📸 이미지가 복사되었습니다!", "원하는 곳에 바로 붙여넣기(Ctrl+V)하세요.");
+            } catch (e) {
+              fallbackDownload(canvas);
+            }
+          } else {
+            fallbackDownload(canvas);
+          }
+        }, 'image/png');
+
+      } catch (err) {
+        alert("이미지 생성 중 오류가 발생했습니다.");
+      }
+    }
+
+    function fallbackDownload(canvas) {
+      const link = document.createElement('a');
+      link.download = `${userName}_서브컬처_성향분석.png`;
+      link.href = canvas.toDataURL();
+      link.click();
+      showModal("💾 결과 이미지가 저장되었습니다!", "다운로드된 이미지를 파일로 공유해 보세요.");
+    }
+
+    function showModal(title, sub) {
+      document.getElementById('modal-msg-title').innerText = title;
+      document.getElementById('modal-msg-sub').innerText = sub;
+      const modal = document.getElementById('copy-modal');
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 1800);
+    }
+
+    function resetQuiz() {
+      currentIdx = 0;
+      scores = { VISUAL: 0, STORY: 0, META: 0, COLLECT: 0, LIGHT: 0 };
+      document.getElementById('result-page').classList.add('hidden');
+      document.getElementById('start-page').classList.remove('hidden');
+    }
+  </script>
+</body>
+</html>
